@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulsePass — Matches, Concerts & Live Shows</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.18), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.18), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(34, 197, 94, 0.12), transparent 48%),
+        #070b14;
+    }
+
+    /* Navbar + Company Logo */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 6%;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.78);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: #f8fafc;
+    }
+    .logo-svg {
+      width: 38px;
+      height: 38px;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.75));
+      transition: transform 0.3s ease;
+    }
+    .brand:hover .logo-svg { transform: scale(1.07) rotate(-4deg); }
+    .brand-name { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-name span { color: #38bdf8; }
+    .nav-links { display: flex; gap: 1.4rem; }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.92rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #38bdf8; }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      align-items: center;
+      gap: 2.5rem;
+      max-width: 1140px;
+      margin: 2.5rem auto 1.5rem;
+      padding: 0 6%;
+    }
+    .hero h1 { font-size: clamp(2.1rem, 4.2vw, 3.2rem); line-height: 1.12; margin-bottom: 0.9rem; }
+    .hero h1 span {
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #4ade80);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: #94a3b8; max-width: 46ch; margin-bottom: 1.5rem; }
+    .cta {
+      display: inline-block;
+      padding: 0.75rem 1.4rem;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      color: #070b14;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+    }
+    #logo-3d {
+      width: 100%;
+      height: 310px;
+      cursor: grab;
+      filter: drop-shadow(0 0 30px rgba(56, 189, 248, 0.45));
+    }
+
+    /* Section Headings */
+    .section-title {
+      text-align: center;
+      margin: 3.2rem 6% 1.2rem;
+    }
+    .section-title h2 { font-size: 1.8rem; margin-bottom: 0.3rem; }
+    .section-title p { color: #94a3b8; font-size: 0.95rem; }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      justify-content: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin: 0 6% 2rem;
+    }
+    .filter-btn {
+      padding: 0.55rem 1.25rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: #38bdf8;
+      color: #070b14;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+    }
+
+    /* Shared Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 1.4rem;
+      max-width: 1140px;
+      margin: 0 auto 2rem;
+      padding: 0 6%;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 1.45rem;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 14px 32px rgba(56, 189, 248, 0.16);
+    }
+    .tag {
+      display: inline-block;
+      width: fit-content;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+      font-weight: 700;
+    }
+    .tag.football { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .tag.music { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+    .tag.show { background: rgba(249, 115, 22, 0.2); color: #fb923c; }
+    .card h3 { font-size: 1.12rem; margin-bottom: 0.35rem; }
+    .meta { color: #94a3b8; font-size: 0.86rem; margin-bottom: 0.9rem; }
+
+    /* Tier Pills inside Card */
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 1.1rem;
+    }
+    .tier-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 0.4rem 0.35rem;
+      text-align: center;
+    }
+    .tier-box span {
+      display: block;
+      font-size: 0.66rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .tier-box strong { font-size: 0.78rem; color: #f8fafc; }
+    .tier-box.vvip strong { color: #facc15; }
+
+    .row { display: flex; justify-content: space-between; align-items: center; }
+    .price { font-size: 0.95rem; font-weight: 700; color: #38bdf8; }
+    .book-btn {
+      padding: 0.52rem 1rem;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      color: #070b14;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .book-btn:hover { opacity: 0.92; }
+
+    /* Reviews */
+    .review-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    .review-name { font-weight: 700; font-size: 1rem; }
+    .review-role { color: #94a3b8; font-size: 0.8rem; }
+    .stars { color: #facc15; font-size: 0.9rem; margin-bottom: 0.6rem; letter-spacing: 1px; }
+    .review-text { color: #cbd5e1; font-size: 0.92rem; line-height: 1.5; }
+
+    /* Contact Section */
+    .contact-box {
+      max-width: 1140px;
+      margin: 2rem auto 3rem;
+      padding: 0 6%;
+    }
+    .contact-card {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.2rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 1.8rem;
+      text-align: center;
+    }
+    .contact-item span { display: block; color: #94a3b8; font-size: 0.82rem; margin-bottom: 0.35rem; text-transform: uppercase; letter-spacing: 0.8px; }
+    .contact-item a { color: #38bdf8; text-decoration: none; font-weight: 600; font-size: 1rem; }
+    .contact-item a:hover { text-decoration: underline; }
+
+    /* Modal */
+    dialog {
+      margin: auto;
+      width: min(92vw, 440px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      background: #0d1424;
+      color: #f8fafc;
+      padding: 1.6rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    dialog::backdrop { background: rgba(2, 6, 15, 0.75); backdrop-filter: blur(4px); }
+    dialog h2 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+    dialog p { color: #94a3b8; font-size: 0.88rem; margin-bottom: 1rem; }
+    dialog label {
+      display: block;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-bottom: 0.3rem;
+    }
+    dialog input, dialog select {
+      width: 100%;
+      padding: 0.68rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #131c31;
+      color: #fff;
+      margin-bottom: 0.85rem;
+      font-size: 0.92rem;
+    }
+    .total-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+    .total-bar span { color: #38bdf8; font-size: 1.05rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
+    .btn-ghost {
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    /* Success State inside Modal */
+    .success-box { text-align: center; padding: 0.5rem 0; }
+    .check-circle {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 0.9rem;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.18);
+      border: 2px solid #4ade80;
+      color: #4ade80;
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 22px rgba(74, 222, 128, 0.35);
+    }
+    .success-details {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      margin: 1rem 0 1.2rem;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    .success-details strong { color: #f8fafc; }
+
+    footer {
+      text-align: center;
+      padding: 1.8rem;
+      color: #64748b;
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="#">
+      <svg class="logo-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="ppGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#a855f7"/>
+          </linearGradient>
+        </defs>
+        <rect x="3" y="3" width="42" height="42" rx="13" fill="url(#ppGrad)" fill-opacity="0.18" stroke="url(#ppGrad)" stroke-width="2.2"/>
+        <path d="M16 14h10.5a6.5 6.5 0 0 1 0 13H21v7h-5V14zm5 8.5h5a2 2 0 0 0 0-4h-5v4z" fill="#f8fafc"/>
+        <circle cx="34" cy="15" r="3" fill="#4ade80"/>
+      </svg>
+      <span class="brand-name">Pulse<span>Pass</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#events">Events</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <h1>Stadium Nights, <span>Live Stages</span> &amp; Shows</h1>
+      <p>Grab Regular, VIP, or VVIP passes for derbies, concerts, and comedy nights in seconds. Drag the glowing 3D emblem to inspect it.</p>
+      <a class="cta" href="#events">Browse Events</a>
+    </div>
+    <div id="logo-3d"></div>
+  </section>
+
+  <!-- Events -->
+  <div class="section-title" id="events">
+    <h2>Upcoming Events</h2>
+    <p>Choose a category to explore matches, concerts, and shows with Regular, VIP &amp; VVIP passes.</p>
+  </div>
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">All (16)</button>
+    <button class="filter-btn" data-filter="football">Football (6)</button>
+    <button class="filter-btn" data-filter="music">Concerts (5)</button>
+    <button class="filter-btn" data-filter="show">Shows (5)</button>
+  </div>
+  <main class="grid" id="events-grid"></main>
+
+  <!-- Client Reviews -->
+  <div class="section-title" id="reviews">
+    <h2>What Our Fans Say</h2>
+    <p>Trusted by football fans, concert-goers, and event lovers across Kenya.</p>
+  </div>
+  <section class="grid">
+    <article class="card">
+      <div>
+        <div class="review-header">
+          <img class="avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=faces" alt="Brian Otieno">
+          <div>
+            <div class="review-name">Brian Otieno</div>
+            <div class="review-role">Football Fan &bull; Nairobi</div>
+          </div>
+        </div>
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p class="review-text">"Booked my Nyayo Stadium derby VIP pass in under a minute. Smooth check-in at the gate—zero stress!"</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="review-header">
+          <img class="avatar" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=150&h=150&fit=crop&crop=faces" alt="Faith Wanjiku">
+          <div>
+            <div class="review-name">Faith Wanjiku</div>
+            <div class="review-role">Concert-Goer &bull; Westlands</div>
+          </div>
+        </div>
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p class="review-text">"Love how clean and easy PulsePass is to navigate. Used it for Midnight Neon Fest with my whole squad."</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="review-header">
+          <img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=faces" alt="Kevin Mwangi">
+          <div>
+            <div class="review-name">Kevin Mwangi</div>
+            <div class="review-role">Comedy Night Guest &bull; Kasarani</div>
+          </div>
+        </div>
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p class="review-text">"Instant confirmation and super helpful support on the phone. Best site for weekend shows."</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- Contact -->
+  <div class="section-title" id="contact">
+    <h2>Get in Touch</h2>
+    <p>Questions about group bookings or upcoming matches? Reach out anytime.</p>
+  </div>
+  <section class="contact-box">
+    <div class="contact-card">
+      <div class="contact-item">
+        <span>Call / WhatsApp</span>
+        <a href="tel:+254768993166">+254 768 993 166</a>
+      </div>
+      <div class="contact-item">
+        <span>Alternate Line</span>
+        <a href="tel:+254 745556088">+254 745 556 088</a>
+      </div>
+      <div class="contact-item">
+        <span>Email</span>
+        <a href="mailto:info@pulsepass.co.ke">info@pulsepass.co.ke</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking & Success Modal -->
+  <dialog id="booking-modal">
+    <div id="form-view">
+      <form id="booking-form">
+        <h2 id="modal-title">Reserve Seat</h2>
+        <p id="modal-meta"></p>
+
+        <label for="tier-select">Ticket Tier</label>
+        <select id="tier-select"></select>
+
+        <label for="qty-input">Number of Tickets</label>
+        <input id="qty-input" type="number" min="1" max="10" value="1" required>
+
+        <label for="buyer-name">Full Name</label>
+        <input id="buyer-name" type="text" required placeholder="e.g. Alex Kamau">
+
+        <label for="buyer-phone">Phone / M-Pesa Number</label>
+        <input id="buyer-phone" type="tel" required placeholder="e.g. 0712 345 678">
+
+        <label for="buyer-email">Email for E-Ticket</label>
+        <input id="buyer-email" type="email" required placeholder="you@example.com">
+
+        <div class="total-bar">
+          Total Amount <span id="modal-total">KES 0</span>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="close-modal">Cancel</button>
+          <button type="submit" class="book-btn">Confirm Purchase</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="success-view" class="success-box" hidden>
+      <div class="check-circle">&#10003;</div>
+      <h2>Purchase Successful!</h2>
+      <p>Thank you for purchasing with <strong>PulsePass</strong>. Your digital pass details have been sent to your email and phone.</p>
+      <div class="success-details" id="success-details"></div>
+      <button type="button" class="book-btn" id="done-btn" style="width:100%;">Done</button>
+    </div>
+  </dialog>
+
+  <footer>&copy; 2027 PulsePass &bull; Founded by Marveen Ndigah</footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Glowing 3D Emblem
+    const box = document.getElementById('logo-3d');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, box.clientWidth / box.clientHeight, 0.1, 100);
+    camera.position.z = 5.2;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(box.clientWidth, box.clientHeight);
+    box.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableZoom = false;
+    controls.enableDamping = true;
+
+    const mesh = new THREE.Mesh(
+      new THREE.TorusKnotGeometry(1.08, 0.32, 128, 32),
+      new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x7c3aed,
+        emissiveIntensity: 0.45,
+        roughness: 0.18,
+        metalness: 0.85
+      })
+    );
+    scene.add(mesh);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const l1 = new THREE.PointLight(0x38bdf8, 40, 20); l1.position.set(3, 3, 4); scene.add(l1);
+    const l2 = new THREE.PointLight(0xc084fc, 35, 20); l2.position.set(-3, -2, 2); scene.add(l2);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = box.clientWidth / box.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(box.clientWidth, box.clientHeight);
+    });
+
+    (function loop() {
+      requestAnimationFrame(loop);
+      mesh.rotation.y += 0.012;
+      mesh.rotation.x += 0.005;
+      controls.update();
+      renderer.render(scene, camera);
+    })();
+
+    // Expanded Events Catalog (Regular, VIP, VVIP)
+    const events = [
+      // Football (6)
+      { title: "Nairobi Derby: Gor Mahia vs AFC", type: "football", label: "Football", meta: "Sat, Jan 16 • Nyayo Stadium", regular: 500, vip: 1500, vvip: 3500 },
+      { title: "Tusker FC vs KCB FC", type: "football", label: "Football", meta: "Sun, Jan 24 • Kasarani Annex", regular: 300, vip: 1000, vvip: 2500 },
+      { title: "Kenya Police FC vs Bandari", type: "football", label: "Football", meta: "Sat, Jan 30 • Police Sacco Stadium", regular: 400, vip: 1200, vvip: 2800 },
+      { title: "Harambee Stars Friendly", type: "football", label: "Football", meta: "Fri, Feb 5 • Nyayo Stadium", regular: 500, vip: 2000, vvip: 5000 },
+      { title: "Ulinzi Stars vs Sofapaka", type: "football", label: "Football", meta: "Sun, Feb 14 • Ulinzi Sports Complex", regular: 300, vip: 900, vvip: 2200 },
+      { title: "Shabana FC vs Homeboyz", type: "football", label: "Football", meta: "Sat, Feb 20 • Gusii Stadium", regular: 400, vip: 1200, vvip: 3000 },
+
+      // Concerts (5)
+      { title: "Midnight Neon Fest", type: "music", label: "Concert", meta: "Fri, Jan 22 • KICC Grounds", regular: 1500, vip: 3500, vvip: 7500 },
+      { title: "Afrobeats Live Experience", type: "music", label: "Concert", meta: "Sat, Feb 6 • Uhuru Gardens", regular: 2000, vip: 4500, vvip: 9000 },
+      { title: "Gengetone & Drill Night", type: "music", label: "Concert", meta: "Fri, Feb 12 • Carnivore Grounds", regular: 1000, vip: 2500, vvip: 5500 },
+      { title: "Coastal Sunset Jam", type: "music", label: "Concert", meta: "Sat, Feb 27 • Mombasa Sports Club", regular: 1500, vip: 3500, vvip: 8000 },
+      { title: "Acoustic Soul Evening", type: "music", label: "Concert", meta: "Sun, Mar 7 • Alchemist Westlands", regular: 1200, vip: 2800, vvip: 5000 },
+
+      // Shows & Comedy (5)
+      { title: "Stand-Up Comedy All-Stars", type: "show", label: "Show", meta: "Sun, Jan 25 • Kenya National Theatre", regular: 1000, vip: 2200, vvip: 4500 },
+      { title: "Glow Magic & Illusion Night", type: "show", label: "Show", meta: "Fri, Feb 13 • Sarit Expo Centre", regular: 1200, vip: 2500, vvip: 5000 },
+      { title: "Churchill Live Special", type: "show", label: "Show", meta: "Sat, Feb 21 • Carnivore Simba Saloon", regular: 1500, vip: 3000, vvip: 6000 },
+      { title: "Nairobi Improv & Stage Play", type: "show", label: "Show", meta: "Sun, Feb 28 • Alliance Française", regular: 800, vip: 1800, vvip: 3500 },
+      { title: "Spoken Word & Poetry Gala", type: "show", label: "Show", meta: "Sat, Mar 6 • Braeburn Theatre", regular: 700, vip: 1500, vvip: 3200 }
+    ];
+
+    const fmt = n => `KES ${n.toLocaleString()}`;
+    const grid = document.getElementById('events-grid');
+    const modal = document.getElementById('booking-modal');
+    const formView = document.getElementById('form-view');
+    const successView = document.getElementById('success-view');
+    const tierSelect = document.getElementById('tier-select');
+    const qtyInput = document.getElementById('qty-input');
+    const modalTotal = document.getElementById('modal-total');
+    let selectedEvent = null;
+
+    function render(filter = 'all') {
+      const list = filter === 'all' ? events : events.filter(e => e.type === filter);
+      grid.innerHTML = list.map((e, i) => `
+        <article class="card">
+          <div>
+            <span class="tag ${e.type}">${e.label}</span>
+            <h3>${e.title}</h3>
+            <div class="meta">${e.meta}</div>
+            <div class="tiers">
+              <div class="tier-box"><span>Regular</span><strong>${fmt(e.regular)}</strong></div>
+              <div class="tier-box"><span>VIP</span><strong>${fmt(e.vip)}</strong></div>
+              <div class="tier-box vvip"><span>VVIP</span><strong>${fmt(e.vvip)}</strong></div>
+            </div>
+          </div>
+          <div class="row">
+            <span class="price">From ${fmt(e.regular)}</span>
+            <button class="book-btn" data-index="${events.indexOf(e)}">Book Pass</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function updateTotal() {
+      const price = Number(tierSelect.value) || 0;
+      const qty = Math.max(1, Number(qtyInput.value) || 1);
+      modalTotal.textContent = fmt(price * qty);
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelector('.filter-btn.active').classList.remove('active');
+        btn.classList.add('active');
+        render(btn.dataset.filter);
+      });
+    });
+
+    grid.addEventListener('click', e => {
+      if (!e.target.classList.contains('book-btn')) return;
+      selectedEvent = events[Number(e.target.dataset.index)];
+      document.getElementById('modal-title').textContent = selectedEvent.title;
+      document.getElementById('modal-meta').textContent = selectedEvent.meta;
+
+      tierSelect.innerHTML = `
+        <option value="${selectedEvent.regular}" data-tier="Regular">Regular — ${fmt(selectedEvent.regular)}</option>
+        <option value="${selectedEvent.vip}" data-tier="VIP">VIP — ${fmt(selectedEvent.vip)}</option>
+        <option value="${selectedEvent.vvip}" data-tier="VVIP">VVIP — ${fmt(selectedEvent.vvip)}</option>
+      `;
+      qtyInput.value = 1;
+      updateTotal();
+
+      formView.hidden = false;
+      successView.hidden = true;
+      modal.showModal();
+    });
+
+    tierSelect.addEventListener('change', updateTotal);
+    qtyInput.addEventListener('input', updateTotal);
+
+    document.getElementById('close-modal').addEventListener('click', () => modal.close());
+    document.getElementById('done-btn').addEventListener('click', () => modal.close());
+
+    document.getElementById('booking-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('buyer-name').value.trim();
+      const phone = document.getElementById('buyer-phone').value.trim();
+      const email = document.getElementById('buyer-email').value.trim();
+      const tierOption = tierSelect.options[tierSelect.selectedIndex];
+      const tierName = tierOption.dataset.tier;
+      const qty = Math.max(1, Number(qtyInput.value) || 1);
+      const total = modalTotal.textContent;
+      const refCode = 'PP-' + Math.floor(100000 + Math.random() * 900000);
+
+      document.getElementById('success-details').innerHTML = `
+        <div><strong>Ref Code:</strong> ${refCode}</div>
+        <div><strong>Event:</strong> ${selectedEvent.title}</div>
+        <div><strong>Tier &amp; Qty:</strong> ${tierName} &times; ${qty}</div>
+        <div><strong>Total Paid:</strong> ${total}</div>
+        <div><strong>Name:</strong> ${name}</div>
+        <div><strong>Sent To:</strong> ${email} &bull; ${phone}</div>
+      `;
+
+      formView.hidden = true;
+      successView.hidden = false;
+      e.target.reset();
+    });
+
+    render();
+  </script>
+</body>
+</html>
